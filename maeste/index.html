@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#151716">
+  <meta name="theme-color" content="#f5f4ef">
   <meta name="maeste-api-origin" content="https://maeste-filmrandi.turcsi.chatgpt.site">
   <meta name="description" content="Találjátok meg a ma esti filmet vagy sorozatot. Lapozzatok egyedül vagy ketten, válasszatok streaming szolgáltatót, és jöhet a közös este.">
   <title>MaEste — Egy jó film. Együtt.</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="stylesheet" href="./styles.css?v=20261122-cinema">
+  <link rel="stylesheet" href="./styles.css?v=20261122-edition">
   <script src="./backup.js" defer></script>
-  <script src="./app.js?v=20261122-cinema" defer></script>
+  <script src="./app.js?v=20261122-edition" defer></script>
 </head>
 <body>
   <section id="access-gate" class="access-gate" aria-labelledby="access-title">
+    <div class="access-art" aria-hidden="true"><div class="art-label">MAESTE FILMKLUB / ESTI KIADÁS</div><div class="art-type">PLAY<br>IT<br><i>AGAIN.</i></div><div class="art-aperture"><span></span></div><div class="art-bottom"><span>KEZDŐDJÖN<br>EGY JÓ ESTE.</span><span>● REC</span></div></div>
     <div class="access-card">
-      <a class="brand" href="./" aria-label="MaEste kezdőlap"><span class="brand-symbol" aria-hidden="true">m<span>✦</span></span><span>MaEste<span class="brand-dot">.</span></span></a>
+      <a class="brand" href="./" aria-label="MaEste kezdőlap"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 12v16l-15 9L5 28V12Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m16 12 13 8-13 8Z" fill="currentColor"/></svg><span>maeste<span class="brand-dot">.</span></span></a>
       <div class="eyebrow">A TI MOZIESTÉTEK</div>
-      <h1 id="access-title">Egy jó film.<br><em>Egy jelszónyira.</em></h1>
-      <p class="access-description">Add meg a MaEste közös jelszavát, és kezdődhet a válogatás.</p>
+      <h1 id="access-title">A kanapé<br>már vár.<br><em>A film is.</em></h1>
+      <p class="access-description">Egy film, amire mindketten igent mondtok. Lépj be, és találjátok meg a ma esti közös kedvencet.</p>
       <p id="access-status" class="access-status" role="status" aria-live="polite">Belépés ellenőrzése…</p>
       <form id="access-form" hidden>
         <label class="field-label" for="access-password">Alkalmazásjelszó</label>
@@ -28,15 +29,15 @@
       </form>
       <p id="access-error" class="inline-error" role="alert" hidden></p>
       <button id="access-retry" class="secondary-button" type="button" hidden>Újrapróbálom </button>
-      <p class="access-note">A jelszót a meghívót küldő személytől kérheted el.</p>
+      <p class="access-note">Csak a közös jelszó kell. A popcorn már opcionális.</p>
       <noscript><p class="inline-error">A MaEste használatához engedélyezd a JavaScriptet a böngésződben.</p></noscript>
     </div>
   </section>
   <div class="app-shell" hidden>
     <header class="topbar">
-      <a class="brand" href="./" aria-label="MaEste kezdőlap"><span class="brand-symbol" aria-hidden="true">m<span>✦</span></span><span>MaEste<span class="brand-dot">.</span></span></a>
-      <span class="top-tagline">EGY JÓ FILM. EGYÜTT.</span>
-      <div class="top-actions"><button id="seen-open" class="icon-text seen-header-button" type="button" aria-label="Már látott filmjeim megnyitása"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="seen-header-label">Már láttam</span><span class="count-badge" id="seen-count">0</span></button><button id="filters-toggle" class="icon-text" aria-controls="filters-panel" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg> <span class="mobile-action-label">Szűrők</span></button><button id="favorites-open" class="icon-text" type="button"><span aria-hidden="true">♡</span> <span id="list-label">Listám</span> <span class="count-badge" id="favorites-count">0</span></button></div>
+      <a class="brand" href="./" aria-label="MaEste kezdőlap"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 35 12v16l-15 9L5 28V12Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m16 12 13 8-13 8Z" fill="currentColor"/></svg><span>maeste<span class="brand-dot">.</span></span></a>
+      <span class="top-tagline">A MA ESTI FILMKLUB</span>
+      <div class="top-actions"><button id="seen-open" class="icon-text seen-header-button" type="button" aria-label="Már látott filmjeim megnyitása"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="seen-header-label">Már láttam</span><span class="count-badge" id="seen-count">0</span></button><button id="filters-toggle" class="icon-text" aria-label="Szűrők" aria-controls="filters-panel" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6M16 14v6"/></svg> <span class="mobile-action-label">Szűrők</span></button><button id="favorites-open" aria-label="Listám" class="icon-text" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg> <span id="list-label">Listám</span> <span class="count-badge" id="favorites-count">0</span></button></div>
     </header>
 
     <div class="workspace">
@@ -45,7 +46,7 @@
         <div class="intro"><div class="eyebrow"><span class="tiny-star">✦</span> MA ESTE RÁÉRTEK</div><h1>Kevesebb keresés.<br><em>Több mozi.</em></h1><p>A film megvan. Már csak meg kell találnotok egymást.</p></div>
 
         <div class="section-label redundant-mode"><span>JÁTÉKMÓD</span></div>
-        <div class="mode-tabs" role="group" aria-label="Játékmód"><button type="button" id="solo-mode" class="mode-tab active" aria-pressed="true"><span aria-hidden="true">◉</span> Egyedül</button><button type="button" id="pair-mode" class="mode-tab" aria-pressed="false"><span aria-hidden="true">♡</span> Párosan</button></div>
+        <div class="mode-tabs" role="group" aria-label="Játékmód"><button type="button" id="solo-mode" class="mode-tab active" aria-pressed="true">Egyedül</button><button type="button" id="pair-mode" class="mode-tab" aria-pressed="false">Párosan</button></div>
         <div id="room-summary" class="room-summary" hidden><span class="live-dot"></span><span>Szoba: <strong id="room-code-small"></strong></span><button type="button" id="room-info">Megnyitás </button></div>
 
         <form id="filters-form">
@@ -70,8 +71,8 @@
       <div id="filters-backdrop" class="sheet-backdrop" hidden></div>
 
       <main id="main-content" class="discovery">
-        <div class="discovery-header"><div><div class="eyebrow">A MA ESTI VÁLOGATÁS</div><h2>Mit nézünk ma este?</h2></div><span id="deck-counter" class="deck-counter">— / —</span></div>
-        <section class="quick-start" aria-label="Moziest indítása"><div class="quick-start-controls"><div class="quick-mode-buttons" role="group" aria-label="Játék módja"><button id="quick-solo" type="button" aria-pressed="true"><span aria-hidden="true">◉</span> Egyedül</button><button id="quick-pair" type="button" aria-pressed="false"><span aria-hidden="true">♡</span> Párosan</button></div><div class="media-tabs" role="group" aria-label="Mit néznétek?"><button id="media-movie" type="button" data-media-type="movie" aria-pressed="true">Filmek</button><button id="media-tv" type="button" data-media-type="tv" aria-pressed="false">Sorozatok</button></div></div><form id="title-search-form" class="title-search-form" role="search"><label class="sr-only" for="title-search-input">Film vagy sorozat keresése cím szerint</label><input id="title-search-input" type="search" minlength="2" maxlength="100" placeholder="Keress egy film címére…" autocomplete="off" aria-describedby="title-search-validation"><button id="title-search-submit" type="submit" class="secondary-button">Keresés <span aria-hidden="true">⌕</span></button></form><p id="title-search-validation" class="search-validation" role="alert" hidden></p><p class="quick-start-note">Válasszatok filmet vagy sorozatot, egyedül vagy ketten.</p></section>
+        <div class="discovery-header"><div><div class="eyebrow"><span class="edition-dot" aria-hidden="true"></span> KEVESEBB KERESÉS. TÖBB MOZIZÁS.</div><h2>Ma este <em>ezt nézzük?</em></h2></div><div class="edition-counter"><span>AZ ESTI VÁLOGATÁSBÓL</span><strong id="deck-counter" class="deck-counter">— / —</strong></div></div>
+        <section class="quick-start" aria-label="Moziest indítása"><div class="quick-start-controls"><div class="quick-mode-buttons" role="group" aria-label="Játék módja"><button id="quick-solo" type="button" aria-pressed="true">Egyedül</button><button id="quick-pair" type="button" aria-pressed="false">Párosan</button></div><div class="media-tabs" role="group" aria-label="Mit néznétek?"><button id="media-movie" type="button" data-media-type="movie" aria-pressed="true">Filmek</button><button id="media-tv" type="button" data-media-type="tv" aria-pressed="false">Sorozatok</button></div></div><form id="title-search-form" class="title-search-form" role="search"><label class="sr-only" for="title-search-input">Film vagy sorozat keresése cím szerint</label><input id="title-search-input" type="search" minlength="2" maxlength="100" placeholder="Keress egy film címére…" autocomplete="off" aria-describedby="title-search-validation"><button id="title-search-submit" aria-label="Keresés" type="submit" class="secondary-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><span>Keresés</span></button></form><p id="title-search-validation" class="search-validation" role="alert" hidden></p><p class="quick-start-note">Válasszatok filmet vagy sorozatot, egyedül vagy ketten.</p></section>
         <p id="recommendation-status" class="recommendation-status" hidden></p><div id="pair-banner" class="pair-banner" hidden><div><span class="live-dot"></span><strong id="pair-status">Várjuk a párodat…</strong><span id="pair-progress"></span></div><button id="share-room" type="button">Kód másolása <span aria-hidden="true"></span></button></div>
         <div id="connection-banner" class="connection-banner" hidden><p id="connection-status" class="connection-copy" role="status" data-state="connected"></p><button id="connection-retry" type="button" class="secondary-button" hidden>Újracsatlakozás</button></div>
         <section id="decision-banner" class="decision-banner" aria-label="Közös filmválasztás" hidden><div><span class="decision-banner-star" aria-hidden="true">✦</span><div><strong id="decision-banner-title">Három közös igen. Egy ma esti film.</strong><p id="decision-banner-note"></p></div></div><button id="decision-open" type="button" class="secondary-button">Döntőkör </button></section><div class="screen-layout">
@@ -82,7 +83,7 @@
           </section>
           <aside class="night-notes" aria-label="A moziested összefoglalója"><div class="note-heading"><span class="tiny-star">✦</span><span>A TE MOZIESTED</span></div><div id="night-description" class="night-description">Egy jó filmhez<br><em>csak egy igen kell.</em></div><div class="ticket-rule"></div><dl class="night-facts"><div><dt>Helyszín</dt><dd>Otthon, a kanapén</dd></div><div><dt>Válogatás</dt><dd id="summary-type">Filmek</dd></div><div><dt>Szolgáltatók</dt><dd id="summary-providers">Bármelyik</dd></div><div><dt>Hangulat</dt><dd id="summary-genre">Bármi jöhet</dd></div><div><dt>Kizárt műfajok</dt><dd id="summary-excluded">Nincs</dd></div><div><dt>Évjárat</dt><dd id="summary-years">Bármelyik</dd></div><div><dt>Játékidő</dt><dd id="summary-runtime">Ráérünk</dd></div></dl><div class="ticket-rule"></div><div class="mini-list-heading"><span id="shortlist-title">EDDIG TETSZIK</span><strong id="shortlist-count">0</strong></div><div id="shortlist" class="shortlist"><p class="empty-mini">A neked tetsző filmek itt gyűlnek. Jöhet az első?</p></div><button id="random-choice" class="text-button" type="button" disabled>Válassz helyettem <span aria-hidden="true"></span></button><span class="ticket-cut ticket-cut-left"></span><span class="ticket-cut ticket-cut-right"></span></aside>
         </div>
-        <footer class="main-footer"><div class="footer-brand">A jó film közös ügy.</div><p>Filmadatok: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · Elérhetőség: <a href="https://www.justwatch.com/hu" target="_blank" rel="noopener noreferrer">JustWatch</a></p><p class="attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></footer>
+        <footer class="main-footer"><div class="footer-brand">Jó filmet. Jó estét.</div><p>Filmadatok: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · Elérhetőség: <a href="https://www.justwatch.com/hu" target="_blank" rel="noopener noreferrer">JustWatch</a></p><p class="attribution">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></footer>
       </main>
     </div>
   </div>

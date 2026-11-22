@@ -14,6 +14,6 @@ A filmadatokat a szerver a TMDB-től kéri. A jelszóellenőrzés és a TMDB-hit
 
 A `maeste-source-encrypted.7z` egy korábbi állapot külön jelszóval titkosított forrásmentése; a mostani felületfrissítést nem tartalmazza. A forrásmentés jelszava és az alkalmazás belépési jelszava különböző. A jelszavakat külön, privát csatornán adja át a tulajdonos; egyik sem szerepel ebben a repóban. A mellékelt `.sha256` fájl a letöltés sértetlenségét ellenőrzi.
 
-A poszterközpontú felületen a részletes beállításokat a **Szűrők** gomb nyitja meg. A következő poszter előre betöltődik. A csökkentett mozgást kérő készülékeken az animációk kimaradnak.
+A világos, törtfehér–cinóberpiros filmklub-felületen a filmkép és a leírás asztali nézetben egymás mellett, telefonon egymás alatt jelenik meg. A részletes beállításokat a **Szűrők** gomb nyitja meg. A következő poszter előre betöltődik. A csökkentett mozgást kérő készülékeken az animációk kimaradnak.
 
 A repó eredeti, gyökérkönyvtárban található projektje változatlanul megmarad.

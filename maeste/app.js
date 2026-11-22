@@ -6,20 +6,10 @@
   const image = (path, size = 'w500') => typeof path === 'string' && /^\/[A-Za-z0-9._/-]+$/.test(path) ? `https://image.tmdb.org/t/p/${size}${path}` : '';
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
   const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* The app also works with session-only preferences. */ } };
-  const effectsModes = new Set(['full', 'subtle', 'off']);
   const reducedMotionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-  let effectsPreference = read('maeste.effects', 'subtle');
-  if (!effectsModes.has(effectsPreference)) effectsPreference = 'subtle';
-  function effectiveEffectsMode() { return reducedMotionPreference.matches ? 'off' : effectsPreference; }
-  function renderEffectsPreference() {
-    $('#effects-mode').value = effectsPreference;
-    $('#effects-system-note').hidden = !reducedMotionPreference.matches;
-    document.documentElement.dataset.effects = effectiveEffectsMode();
-  }
-  function effectsPreferenceChanged() {
-    renderEffectsPreference();
-    document.dispatchEvent(new Event('maeste:effects-change'));
-  }
+  function effectiveEffectsMode() { return reducedMotionPreference.matches ? 'off' : 'subtle'; }
+  function renderEffectsPreference() { document.documentElement.dataset.effects = effectiveEffectsMode(); }
+  function effectsPreferenceChanged() { renderEffectsPreference(); document.dispatchEvent(new Event('maeste:effects-change')); }
   const configuredApi = $('meta[name="maeste-api-origin"]')?.content.trim();
   const apiOrigin = configuredApi ? new URL(configuredApi).origin : location.origin;
   let accessToken = ''; try { accessToken = sessionStorage.getItem('maeste.access') || ''; } catch { /* Session access also works in memory. */ }
@@ -38,7 +28,7 @@
     state.discoverSerial++; state.configSerial++; state.detailsSerial++; state.roomRevision++; state.libraryMutation++;
     cancelSearch(); state.pollBusy = false; state.busy = false; state.libraryBusy = false; state.configReady = false;
     for (const dialog of $$('dialog[open]')) dialog.close();
-    $('#filters-panel').classList.remove('is-open'); $('#filters-backdrop').hidden = true; document.body.classList.remove('sheet-open');
+    $('#filters-panel').classList.remove('is-open'); $('#filters-panel').inert = true; $('#filters-panel').inert = true; $('#filters-backdrop').hidden = true; document.body.classList.remove('sheet-open');
     clearTimeout(state.toastTimer); $('#toast').hidden = true;
     $('.app-shell').hidden = true; $('#access-gate').hidden = false; $('#access-form').hidden = !showPassword;
     $('#access-retry').hidden = showPassword; $('#access-password').value = ''; accessLoading(false); accessError(message);
@@ -143,7 +133,7 @@
     if (!message) return true;
     invalid?.setCustomValidity(message); invalid?.setAttribute('aria-invalid', 'true');
     if ($('#room-dialog').open) roomError(message);
-    else { if (matchMedia('(max-width:640px)').matches) toggleFilters(true); invalid?.focus(); }
+    else { toggleFilters(true); invalid?.focus(); }
     return false;
   }
   function searchValidation(message = '') {
@@ -162,10 +152,10 @@
     const locked = state.libraryBusy || state.backupBusy || state.voting || state.autoSeenBusy;
     results.innerHTML = state.searchItems.map(movie => {
       const key = mediaKey(movie), liked = likes.has(key), watched = seen.has(key), poster = image(movie.poster_path, 'w154');
-      return `<article class="search-item">${poster ? `<img class="search-poster" src="${poster}" alt="" loading="lazy">` : '<div class="search-poster-placeholder" aria-hidden="true">✦</div>'}<div class="search-copy"><h3>${esc(title(movie))}</h3><p>${typeOf(movie) === 'tv' ? 'Sorozat' : 'Film'}${year(movie) ? ` · ${esc(year(movie))}` : ''}${rating(movie) ? ` · ★ ${rating(movie)}` : ''}</p><button type="button" class="candidate-details" data-details="${key}">Részletek és elérhetőség →</button></div><div class="search-actions"><button type="button" class="secondary-button${liked ? ' selected' : ''}" data-search-like="${key}" aria-pressed="${liked}" ${locked || liked ? 'disabled' : ''}>${liked ? '✓ Saját kedvenc' : state.room ? '♡ Saját kedvenc' : '♡ Kedvencnek'}</button><button type="button" class="secondary-button${watched ? ' selected' : ''}" data-search-seen="${key}" aria-pressed="${watched}" ${locked || watched ? 'disabled' : ''}>${watched ? '✓ Már láttam' : '◉ Már láttam'}</button></div></article>`;
+      return `<article class="search-item">${poster ? `<img class="search-poster" src="${poster}" alt="" loading="lazy">` : '<div class="search-poster-placeholder" aria-hidden="true">✦</div>'}<div class="search-copy"><h3>${esc(title(movie))}</h3><p>${typeOf(movie) === 'tv' ? 'Sorozat' : 'Film'}${year(movie) ? ` · ${esc(year(movie))}` : ''}${rating(movie) ? ` · ★ ${rating(movie)}` : ''}</p><button type="button" class="candidate-details" data-details="${key}">Részletek és elérhetőség </button></div><div class="search-actions"><button type="button" class="secondary-button${liked ? ' selected' : ''}" data-search-like="${key}" aria-pressed="${liked}" ${locked || liked ? 'disabled' : ''}>${liked ? '✓ Saját kedvenc' : state.room ? '♡ Saját kedvenc' : '♡ Kedvencnek'}</button><button type="button" class="secondary-button${watched ? ' selected' : ''}" data-search-seen="${key}" aria-pressed="${watched}" ${locked || watched ? 'disabled' : ''}>${watched ? '✓ Már láttam' : '◉ Már láttam'}</button></div></article>`;
     }).join('');
     if (!state.searchItems.length && !state.searchBusy && !state.searchError && state.searchQuery) results.innerHTML = '<div class="search-empty"><p>Nincs találat erre a címre. Próbálj rövidebb címet, más írásmódot vagy eredeti címet.</p></div>';
-    if (state.searchError) results.insertAdjacentHTML('beforeend', `<div class="search-empty inline-error"><span>${esc(state.searchError)}</span><button type="button" class="error-inline-retry" data-action="retry-search">Újrapróbálom →</button></div>`);
+    if (state.searchError) results.insertAdjacentHTML('beforeend', `<div class="search-empty inline-error"><span>${esc(state.searchError)}</span><button type="button" class="error-inline-retry" data-action="retry-search">Újrapróbálom </button></div>`);
     const more = $('#search-more'); if (more) { more.hidden = !state.searchHasMore || !!state.searchError; more.disabled = state.searchBusy; more.textContent = state.searchBusy ? 'Találatok betöltése…' : 'További találatok'; }
   }
   async function searchTitles({ more = false } = {}) {
@@ -256,9 +246,9 @@
     if (opener instanceof HTMLElement && document.contains(opener) && !opener.closest('dialog:not([open])')) opener.focus({ preventScroll: true });
   }
   function toggleFilters(open) {
-    $('#filters-panel').classList.toggle('is-open', open); $('#filters-backdrop').hidden = !open; document.body.classList.toggle('sheet-open', open);
+    $('#filters-panel').classList.toggle('is-open', open); $('#filters-panel').inert = !open; $('#filters-backdrop').hidden = !open; document.body.classList.toggle('sheet-open', open);
   $('#filters-toggle').setAttribute('aria-expanded', String(open));
-    if (open) $('#filters-close').focus(); else if (matchMedia('(max-width:640px)').matches) $('#filters-toggle').focus({ preventScroll: true });
+    if (open) $('#filters-close').focus(); else $('#filters-toggle').focus({ preventScroll: true });
   }
   function setBusy(busy) {
     state.busy = busy;
@@ -272,14 +262,14 @@
     $('#movie-actions').hidden = true; $('#gesture-hint').hidden = true;
     $('#card-stage').classList.remove('has-peek');
     if (kind === 'loading') $('#card-stage').innerHTML = '<div class="state-card"><div class="loading-reel" aria-hidden="true">✦</div><h3>Mindjárt kezdődik.</h3><p>Keressük a következő ma esti kedvencet.</p></div>';
-    else if (kind === 'error') $('#card-stage').innerHTML = `<div class="state-card"><span class="state-icon" aria-hidden="true">☁</span><h3>Egy kis szünet a vetítésben.</h3><p>${esc(message)}</p><button type="button" class="secondary-button error-retry" data-action="retry">Megpróbálom újra →</button></div>`;
-    else if (kind === 'empty' && state.hasMore && !state.room) $('#card-stage').innerHTML = '<div class="state-card"><span class="state-icon" aria-hidden="true">✧</span><h3>Ezek már ismerős történetek.</h3><p>A látott filmjeidet kihagytuk. Nézzünk körül a következő válogatásban!</p><button type="button" class="secondary-button" data-action="next-page">További filmek →</button></div>';
-    else if (kind === 'empty') $('#card-stage').innerHTML = '<div class="state-card"><span class="state-icon" aria-hidden="true">✧</span><h3>Ez most túl szűk válogatás.</h3><p>Lazíts egy szűrőn, vagy válaszd a Bármelyik szolgáltatót. Így több filmből kereshetünk.</p><button type="button" class="secondary-button" data-action="edit-filters">Módosítom a szűrőket →</button></div>';
+    else if (kind === 'error') $('#card-stage').innerHTML = `<div class="state-card"><span class="state-icon" aria-hidden="true">☁</span><h3>Egy kis szünet a vetítésben.</h3><p>${esc(message)}</p><button type="button" class="secondary-button error-retry" data-action="retry">Megpróbálom újra </button></div>`;
+    else if (kind === 'empty' && state.hasMore && !state.room) $('#card-stage').innerHTML = '<div class="state-card"><span class="state-icon" aria-hidden="true">✧</span><h3>Ezek már ismerős történetek.</h3><p>A látott filmjeidet kihagytuk. Nézzünk körül a következő válogatásban!</p><button type="button" class="secondary-button" data-action="next-page">További filmek </button></div>';
+    else if (kind === 'empty') $('#card-stage').innerHTML = '<div class="state-card"><span class="state-icon" aria-hidden="true">✧</span><h3>Ez most túl szűk válogatás.</h3><p>Lazíts egy szűrőn, vagy válaszd a Bármelyik szolgáltatót. Így több filmből kereshetünk.</p><button type="button" class="secondary-button" data-action="edit-filters">Módosítom a szűrőket </button></div>';
     else {
       const count = likedMovies().length;
       const heading = state.room ? 'Megvan minden szavazatod.' : 'Szép kis válogatás!';
       const note = state.room ? (state.room.members?.length < 2 ? 'Amint a párod csatlakozik és szavaz, itt jelennek meg a közös találatok.' : !(state.room.matches || []).length ? (state.room.roundReady ? 'Ebben a körben nincs közös találat. Indítsatok új kört ugyanebben a szobában.' : 'A te köröd kész. Még nincs közös találat; várjuk a párod további szavazatait.') : 'A közös igenekből választhattok. A párod szavazatai közben is érkezhetnek.') : `${count ? `${count} cím került a listádra. ` : ''}Jöhet a döntés, vagy nézzünk még egy kört?`;
-      $('#card-stage').innerHTML = `<div class="state-card"><span class="state-icon" aria-hidden="true">✦</span><h3>${heading}</h3><p>${esc(note)}</p>${count ? '<button type="button" class="primary-button" data-action="open-list">Megnézem a találatokat →</button>' : ''}${!state.room && state.page < state.totalPages ? '<button type="button" class="secondary-button" data-action="next-page">Jöhet még pár film →</button>' : ''}${!state.room && state.history.length ? '<button type="button" class="text-button" data-action="undo-last">Utolsó döntés visszavonása ↶</button>' : ''}${!state.room && !count ? '<button type="button" class="secondary-button" data-action="edit-filters">Más hangulatra váltok →</button>' : ''}</div>`;
+      $('#card-stage').innerHTML = `<div class="state-card"><span class="state-icon" aria-hidden="true">✦</span><h3>${heading}</h3><p>${esc(note)}</p>${count ? '<button type="button" class="primary-button" data-action="open-list">Megnézem a találatokat </button>' : ''}${!state.room && state.page < state.totalPages ? '<button type="button" class="secondary-button" data-action="next-page">Jöhet még pár film </button>' : ''}${!state.room && state.history.length ? '<button type="button" class="text-button" data-action="undo-last">Utolsó döntés visszavonása ↶</button>' : ''}${!state.room && !count ? '<button type="button" class="secondary-button" data-action="edit-filters">Más hangulatra váltok </button>' : ''}</div>`;
     }
   }
   function nextDeckMovie() {
@@ -305,7 +295,7 @@
     const nextPoster = next ? image(next.poster_path, 'w780') : '';
     const peek = next ? `<div class="deck-peek" data-movie-id="${Number(next.id)}" data-media-type="${typeOf(next)}" aria-hidden="true" inert>${nextPoster ? `<img class="deck-peek-poster" src="${nextPoster}" alt="" draggable="false" decoding="async" fetchpriority="low">` : `<div class="deck-peek-fallback"><span>✦</span><p>${esc(title(next))}</p></div>`}<div class="deck-peek-shade"></div></div>` : '';
     const metadata = [rating(movie) ? `<span class="rating-tag">★ ${rating(movie)}</span>` : '', year(movie) ? `<span>${esc(year(movie))}</span>` : '', ...genreNames(movie).slice(0, 2).map(name => `<span>${esc(name)}</span>`)].filter(Boolean).join('<span class="meta-dot">·</span>');
-    stage.innerHTML = `${peek}<article class="movie-card" data-movie-id="${Number(movie.id)}" data-media-type="${typeOf(movie)}" aria-label="${esc(title(movie))}">${poster ? `<img class="poster-image" src="${poster}" alt="${esc(title(movie))} ${noun(typeOf(movie))}poszter" draggable="false" fetchpriority="high">` : '<div class="poster-placeholder" aria-hidden="true">✦</div>'}<div class="card-shade"></div><div class="card-top"><span class="card-kicker"><span aria-hidden="true">✦</span> ${state.recommendation?.personalized && !state.room ? 'AZ ÍZLÉSEDHEZ HANGOLVA' : 'EGY ÚJABB LEHETŐSÉG'}</span><button type="button" class="card-info" data-details="${mediaKey(movie)}" aria-label="${esc(title(movie))} részletei">i</button></div><div class="swipe-stamp yes" aria-hidden="true">JÖHET</div><div class="swipe-stamp no" aria-hidden="true">MOST NEM</div><div class="swipe-stamp seen" aria-hidden="true">MÁR LÁTTAM</div><div class="card-body"><div class="card-availability availability-loading" aria-live="polite">Elérhetőség ellenőrzése…</div><div class="movie-tags">${metadata}</div><h3>${esc(title(movie))}</h3><p class="card-overview">${esc(movie.overview || 'Egy új történet, amit érdemes felfedezni. Nyisd meg a részleteket és az előzetest.')}</p><button class="card-details-link" type="button" data-details="${mediaKey(movie)}">A történet és az előzetes <span aria-hidden="true">→</span></button></div></article>`;
+    stage.innerHTML = `${peek}<article class="movie-card" data-movie-id="${Number(movie.id)}" data-media-type="${typeOf(movie)}" aria-label="${esc(title(movie))}">${poster ? `<img class="poster-image" src="${poster}" alt="${esc(title(movie))} ${noun(typeOf(movie))}poszter" draggable="false" fetchpriority="high">` : '<div class="poster-placeholder" aria-hidden="true">✦</div>'}<div class="card-shade"></div><div class="card-top"><span class="card-kicker"><span aria-hidden="true">✦</span> ${state.recommendation?.personalized && !state.room ? 'AZ ÍZLÉSEDHEZ HANGOLVA' : 'EGY ÚJABB LEHETŐSÉG'}</span><button type="button" class="card-info" data-details="${mediaKey(movie)}" aria-label="${esc(title(movie))} részletei">i</button></div><div class="swipe-stamp yes" aria-hidden="true">JÖHET</div><div class="swipe-stamp no" aria-hidden="true">MOST NEM</div><div class="swipe-stamp seen" aria-hidden="true">MÁR LÁTTAM</div><div class="card-body"><div class="card-availability availability-loading" aria-live="polite">Elérhetőség ellenőrzése…</div><div class="movie-tags">${metadata}</div><h3>${esc(title(movie))}</h3><p class="card-overview">${esc(movie.overview || 'Egy új történet, amit érdemes felfedezni. Nyisd meg a részleteket és az előzetest.')}</p><button class="card-details-link" type="button" data-details="${mediaKey(movie)}">A történet és az előzetes <span aria-hidden="true"></span></button></div></article>`;
     stage.classList.toggle('has-peek', Boolean(next));
     if (poster && reusablePoster && reusablePoster.getAttribute('src') === poster) {
       reusablePoster.className = 'poster-image'; reusablePoster.alt = `${title(movie)} ${noun(typeOf(movie))}poszter`;
@@ -321,6 +311,7 @@
     $('#movie-actions').hidden = false; $('#gesture-hint').hidden = false;
     setBusy(false); attachSwipe(); loadCardAvailability(movie);
     if (next) prefetchAvailability(next);
+    $('.deck-peek-poster', stage)?.decode?.().catch(() => {});
   }
   function renderSummary() {
     const active = state.room?.filters || filters();
@@ -339,13 +330,13 @@
     $('#list-label').textContent = state.room ? 'Találatok' : 'Listám';
     $('#shortlist-title').textContent = state.room ? 'KÖZÖS IGENEK' : 'EDDIG TETSZIK';
     $('#random-choice').disabled = !movies.length; $('#favorites-random').disabled = !movies.length;
-    $('#random-choice').innerHTML = `${state.room ? 'Válassz helyettünk' : 'Válassz helyettem'} <span aria-hidden="true">→</span>`;
+    $('#random-choice').innerHTML = `${state.room ? 'Válassz helyettünk' : 'Válassz helyettem'} <span aria-hidden="true"></span>`;
     $('#shortlist').innerHTML = movies.length ? movies.slice(-3).reverse().map(movie => `<button type="button" class="mini-movie" data-details="${mediaKey(movie)}">${image(movie.poster_path, 'w92') ? `<img src="${image(movie.poster_path, 'w92')}" alt="" loading="lazy">` : '<span class="mini-poster-empty"></span>'}<span>${esc(title(movie))}<small>${esc(year(movie))}${rating(movie) ? ` · ★ ${rating(movie)}` : ''}</small></span></button>`).join('') : `<p class="empty-mini">${state.room ? 'Amire mindketten igent mondtok, ide kerül. Jöhet az első közös találat?' : 'A neked tetsző filmek itt gyűlnek. Jöhet az első?'}</p>`;
     $('#favorites-title').textContent = state.room ? 'Ezekre együtt mondtatok igent.' : 'Ezt még megnézném.';
     $('#favorites-eyebrow').textContent = state.room ? 'A KÖZÖS VÁLOGATÁSOTOK' : 'A TE VÁLOGATÁSOD';
     $('#favorites-description').textContent = state.room ? 'A közös találatok erről a szobakódról mindkettőtöknek elérhetők.' : 'A kedvenceid ezen az eszközön maradnak meg.';
     renderTaste();
-    $('#favorites-list').innerHTML = movies.length ? [...movies].reverse().map(movie => `<article class="favorite-item">${image(movie.poster_path, 'w154') ? `<img class="favorite-poster" src="${image(movie.poster_path, 'w154')}" alt="" loading="lazy">` : '<div class="favorite-poster no-poster" aria-hidden="true">✦</div>'}<div class="favorite-copy"><h3>${esc(title(movie))}</h3><p>${typeOf(movie) === 'tv' ? 'Sorozat' : 'Film'}${year(movie) ? ` · ${esc(year(movie))}` : ''}${rating(movie) ? ` · ★ ${rating(movie)}` : ''}</p><button type="button" data-details="${mediaKey(movie)}">Részletek és elérhetőség →</button></div>${!state.room ? `<button type="button" class="remove-favorite" data-remove="${mediaKey(movie)}" aria-label="${esc(title(movie))} eltávolítása a listáról">×</button>` : ''}</article>`).join('') : `<div class="empty-list"><span aria-hidden="true">♡</span>${state.room ? 'Még nincs közös találat. Lapozzatok tovább: a közös igenek itt fognak gyűlni.' : 'A listád még üres. Nyomj a szívre egy filmnél, és itt megtalálod.'}</div>`;
+    $('#favorites-list').innerHTML = movies.length ? [...movies].reverse().map(movie => `<article class="favorite-item">${image(movie.poster_path, 'w154') ? `<img class="favorite-poster" src="${image(movie.poster_path, 'w154')}" alt="" loading="lazy">` : '<div class="favorite-poster no-poster" aria-hidden="true">✦</div>'}<div class="favorite-copy"><h3>${esc(title(movie))}</h3><p>${typeOf(movie) === 'tv' ? 'Sorozat' : 'Film'}${year(movie) ? ` · ${esc(year(movie))}` : ''}${rating(movie) ? ` · ★ ${rating(movie)}` : ''}</p><button type="button" data-details="${mediaKey(movie)}">Részletek és elérhetőség </button></div>${!state.room ? `<button type="button" class="remove-favorite" data-remove="${mediaKey(movie)}" aria-label="${esc(title(movie))} eltávolítása a listáról">×</button>` : ''}</article>`).join('') : `<div class="empty-list"><span aria-hidden="true">♡</span>${state.room ? 'Még nincs közös találat. Lapozzatok tovább: a közös igenek itt fognak gyűlni.' : 'A listád még üres. Nyomj a szívre egy filmnél, és itt megtalálod.'}</div>`;
   }
   function renderRoom() {
     const paired = !!state.room;
@@ -451,102 +442,24 @@
     card.classList.add('is-vote-saving', choice === 'seen' ? 'is-seen-saving' : `saving-${choice}`);
   }
   async function playVoteAnimation(card, choice) {
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    if (!card?.isConnected || !['no', 'seen', 'yes'].includes(choice)) return;
-    const stage = card.parentElement, originDeck = state.deck, originIndex = state.index, originSerial = state.discoverSerial;
-    const originRoom = state.room ? { code: state.room.code, memberToken: state.room.memberToken, roundVersion: roomVersion() } : null;
-    const contextCurrent = () => !accessLocked && card.isConnected && card.parentElement === stage && $('.movie-card', stage) === card && (originRoom ? state.room?.code === originRoom.code && state.room?.memberToken === originRoom.memberToken && roomVersion() === originRoom.roundVersion : !state.room && state.deck === originDeck && state.index === originIndex && state.discoverSerial === originSerial);
-    clearVoteCardState(card, true); card.style.pointerEvents = 'none';
-    const mode = effectiveEffectsMode();
-    if (!contextCurrent() || document.hidden || motion.matches || mode === 'off') return;
-    const effects = document.createElement('div'); effects.setAttribute('aria-hidden', 'true');
-    const append = (className, parent = effects, tag = 'div', text = '') => { const element = document.createElement(tag); element.className = className; if (text) element.textContent = text; parent.append(element); return element; };
-    const variants = { no: ['is-burning', 'choice-card-burn'], seen: ['is-archiving', 'card-file-away'], yes: ['is-portaling', 'card-enter-portal'] };
-    const [cardClass, fullAnimationName] = variants[choice];
-    const animationName = mode === 'subtle' ? 'card-gentle-exit' : fullAnimationName;
-    let libraryTarget = null;
-    if (mode === 'subtle') {
-      effects.className = 'subtle-effects';
-    } else if (choice === 'no') {
-      effects.className = 'burn-effects'; append('burn-glow'); const front = append('burn-front');
-      for (const property of ['--choice-x', '--choice-y', '--choice-rotation']) effects.style.setProperty(property, card.style.getPropertyValue(property) || (property === '--choice-rotation' ? '0deg' : '0px'));
-      for (let index = 0; index < 9; index++) {
-        const spark = append(index % 4 === 0 ? 'burn-spark burn-ash' : 'burn-spark', front, 'i');
-        spark.style.setProperty('--spark-x', `${3 + Math.random() * 94}%`);
-        spark.style.setProperty('--spark-drift', `${Math.round((Math.random() - .5) * 42)}px`);
-        spark.style.setProperty('--spark-delay', `${Math.round(Math.random() * 100)}ms`);
-        spark.style.setProperty('--spark-size', `${1.5 + Math.random() * 1.5}px`);
-      }
-    } else if (choice === 'seen') {
-      effects.className = 'vote-effects archive-effects';
-      const stageRect = stage.getBoundingClientRect(), button = $('#seen-open'), buttonRect = button?.getBoundingClientRect();
-      const width = card.offsetWidth, height = card.offsetHeight;
-      const centerX = stageRect.left + card.offsetLeft + width / 2, centerY = stageRect.top + card.offsetTop + height / 2;
-      const visibleButton = buttonRect && buttonRect.width > 0 && buttonRect.height > 0 && buttonRect.left >= 0 && buttonRect.top >= 0 && buttonRect.right <= innerWidth && buttonRect.bottom <= innerHeight;
-      let targetX, targetY, scale;
-      if (visibleButton) {
-        libraryTarget = button;
-        targetX = buttonRect.left + buttonRect.width / 2; targetY = buttonRect.top + buttonRect.height / 2;
-        scale = Math.min(.14, buttonRect.width * .6 / width, buttonRect.height * .6 / height);
-      } else {
-        // Keep the receipt visible when the actual library button is offscreen.
-        targetX = Math.max(24, Math.min(innerWidth - 24, stageRect.right - 25));
-        targetY = Math.max(24, Math.min(innerHeight - 24, stageRect.top + 25));
-        const receipt = append('archive-target', effects, 'span', '✓');
-        receipt.style.left = `${targetX - stageRect.left}px`; receipt.style.top = `${targetY - stageRect.top}px`;
-        scale = Math.min(28 / width, 28 / height);
-      }
-      card.style.setProperty('--archive-x', `${targetX - centerX}px`);
-      card.style.setProperty('--archive-y', `${targetY - centerY}px`);
-      card.style.setProperty('--archive-scale', String(scale));
-    } else {
-      effects.className = 'vote-effects portal-effects'; append('portal-halo'); append('portal-ring'); append('portal-core');
-      for (let index = 0; index < 6; index++) {
-        const spark = append('portal-spark', effects, 'i');
-        spark.style.setProperty('--spark-x', `${72 + Math.round(Math.random() * 20)}%`);
-        spark.style.setProperty('--spark-y', `${30 + Math.round(Math.random() * 40)}%`);
-        spark.style.setProperty('--spark-delay', `${Math.round(Math.random() * 120)}ms`);
-        spark.style.setProperty('--spark-drift', `${Math.round((Math.random() - .5) * 60)}px`);
-      }
-      append('effect-caption', effects, 'span', 'JÖHET!');
-    }
-    await new Promise(resolve => {
-      let finished = false, timeout, frame;
-      const finish = (completed = false) => {
-        if (finished) return; finished = true;
-        clearTimeout(timeout); cancelAnimationFrame(frame);
-        card.removeEventListener('animationend', onEnd); card.removeEventListener('animationcancel', onEnd);
-        document.removeEventListener('visibilitychange', onVisibility);
-        document.removeEventListener('maeste:effects-change', onEffectsChange);
-        if (motion.removeEventListener) motion.removeEventListener('change', onMotion); else motion.removeListener?.(onMotion);
-        effects.remove();
-        if (completed && choice === 'seen' && contextCurrent() && !document.hidden && effectiveEffectsMode() !== 'off') {
-          const button = libraryTarget || $('#seen-open');
-          button?.classList.add('library-receipt');
-          setTimeout(() => button?.classList.remove('library-receipt'), 360);
-        }
-        clearVoteCardState(card); resolve();
-      };
-      const onEnd = event => { if (event.target === card && event.animationName === animationName) finish(event.type === 'animationend'); };
-      const onVisibility = () => { if (document.hidden) finish(); };
-      const onMotion = () => { if (motion.matches) finish(); };
-      const onEffectsChange = () => { if (effectiveEffectsMode() !== mode) finish(); };
-      const checkContext = () => { if (!contextCurrent()) finish(); else frame = requestAnimationFrame(checkContext); };
-      try {
-        card.addEventListener('animationend', onEnd); card.addEventListener('animationcancel', onEnd);
-        document.addEventListener('visibilitychange', onVisibility);
-        document.addEventListener('maeste:effects-change', onEffectsChange);
-        if (motion.addEventListener) motion.addEventListener('change', onMotion); else motion.addListener?.(onMotion);
-        timeout = setTimeout(finish, mode === 'subtle' ? 400 : 850);
-        if (mode === 'full') stage.append(effects);
-        // The exit starts at the released pose; replace the inline drag transform
-        // and the saving state together before the browser paints another frame.
-        card.style.transform = '';
-        if (mode === 'subtle') card.classList.add('effects-subtle');
-        card.classList.add(cardClass); frame = requestAnimationFrame(checkContext);
-        if (document.hidden || motion.matches || !contextCurrent()) finish();
-      } catch { finish(); }
-    });
+    if (!card?.isConnected || effectiveEffectsMode() === 'off' || document.hidden) return;
+    clearVoteCardState(card, true);
+    card.style.pointerEvents = 'none';
+    const x = parseFloat(card.style.getPropertyValue('--choice-x')) || 0;
+    const y = parseFloat(card.style.getPropertyValue('--choice-y')) || 0;
+    const rotation = parseFloat(card.style.getPropertyValue('--choice-rotation')) || 0;
+    const distance = Math.max(card.offsetWidth * 1.25, 440);
+    const endX = choice === 'seen' ? x * .3 : (choice === 'yes' ? distance : -distance);
+    const endY = choice === 'seen' ? card.offsetHeight * 1.1 : y + 25;
+    const animation = card.animate([
+      { transform: `translate3d(${x}px,${y}px,0) rotate(${rotation}deg)`, opacity: 1 },
+      { transform: `translate3d(${endX}px,${endY}px,0) rotate(${choice === 'seen' ? 0 : choice === 'yes' ? 12 : -12}deg)`, opacity: 0 }
+    ], { duration: 260, easing: 'cubic-bezier(.2,.65,.3,1)', fill: 'forwards' });
+    const stop = () => { if (document.hidden || effectiveEffectsMode() === 'off') animation.finish(); };
+    document.addEventListener('visibilitychange', stop);
+    document.addEventListener('maeste:effects-change', stop);
+    try { await animation.finished; } catch { /* Removed cards cancel safely. */ }
+    finally { document.removeEventListener('visibilitychange', stop); document.removeEventListener('maeste:effects-change', stop); animation.cancel(); }
   }
   async function vote(choice) {
     const movie = state.deck[state.index]; if (!movie || !['no', 'yes', 'seen'].includes(choice) || state.busy || state.voting || state.libraryBusy || state.backupBusy || state.autoSeenBusy || $('dialog[open]')) return;
@@ -607,7 +520,7 @@
   function attachSwipe() {
     const card = $('.movie-card'); if (!card) return;
     let startX = 0, startY = 0, active = false, dx = 0, dy = 0, axis = null, pointerId;
-    let pose = { x: 0, y: 0, rotation: 0 };
+    let pose = { x: 0, y: 0, rotation: 0 }, lastX = 0, lastY = 0, lastTime = 0, velocityX = 0, velocityY = 0;
     const setPose = (x, y, rotation) => {
       pose = effectiveEffectsMode() === 'off' ? { x: 0, y: 0, rotation: 0 } : { x, y, rotation: Math.max(-6, Math.min(6, rotation)) };
       card.style.transform = `translate3d(${pose.x}px,${pose.y}px,0) rotate(${pose.rotation}deg)`;
@@ -620,11 +533,15 @@
     card.addEventListener('pointerdown', event => {
       if (event.target.closest('button,a,input,select,textarea') || state.voting || state.busy || state.libraryBusy || state.autoSeenBusy || event.button !== 0 || !event.isPrimary) return;
       startX = event.clientX; startY = event.clientY; dx = 0; dy = 0; axis = null; pose = { x: 0, y: 0, rotation: 0 }; active = true; pointerId = event.pointerId;
+      lastX = startX; lastY = startY; lastTime = event.timeStamp; velocityX = velocityY = 0;
       try { card.setPointerCapture(pointerId); } catch { active = false; }
     });
     card.addEventListener('pointermove', event => {
       if (!active || event.pointerId !== pointerId) return;
       dx = event.clientX - startX; dy = event.clientY - startY;
+      const elapsed = Math.max(1, event.timeStamp - lastTime);
+      velocityX = (event.clientX - lastX) / elapsed; velocityY = (event.clientY - lastY) / elapsed;
+      lastX = event.clientX; lastY = event.clientY; lastTime = event.timeStamp;
       if (!axis && Math.hypot(dx, dy) >= 12) {
         if (Math.abs(dy) > Math.abs(dx) * 1.2) axis = 'y';
         else if (Math.abs(dx) > Math.abs(dy) * 1.2 || Math.hypot(dx, dy) >= 24) axis = 'x';
@@ -634,12 +551,12 @@
       if (axis === 'y') {
         const down = Math.max(0, dy);
         card.classList.toggle('dragging-seen', down > 12); card.classList.remove('dragging-no', 'dragging-yes');
-        setPose(Math.max(-20, Math.min(20, dx * .12)), Math.max(-30, Math.min(card.clientHeight * .35, dy * .5)), dx / 70);
+        setPose(dx * .25, Math.max(-20, dy), dx / 70);
         $('.swipe-stamp.seen', card).style.opacity = String(Math.min(1, down / 100));
         $('.swipe-stamp.yes', card).style.opacity = '0'; $('.swipe-stamp.no', card).style.opacity = '0';
       } else {
         card.classList.remove('dragging-seen'); card.classList.toggle('dragging-no', dx < -12); card.classList.toggle('dragging-yes', dx > 12);
-        setPose(Math.max(-card.clientWidth * .6, Math.min(card.clientWidth * .6, dx)), Math.max(-12, Math.min(12, dy * .08)), dx / 28);
+        setPose(dx, dy * .25, dx / 45);
         $('.swipe-stamp.yes', card).style.opacity = String(Math.min(1, Math.max(0, dx / 90)));
         $('.swipe-stamp.no', card).style.opacity = String(Math.min(1, Math.max(0, -dx / 90)));
         $('.swipe-stamp.seen', card).style.opacity = '0';
@@ -648,8 +565,8 @@
     const release = (event, cancelled = false) => {
       if (!active || event.pointerId !== pointerId) return;
       active = false;
-      const choice = !cancelled && axis === 'y' && dy > Math.min(110, card.clientHeight * .2) ? 'seen'
-        : !cancelled && axis === 'x' && Math.abs(dx) > Math.min(85, card.clientWidth * .23) ? (dx > 0 ? 'yes' : 'no') : null;
+      const choice = !cancelled && axis === 'y' && (dy > Math.min(110, card.clientHeight * .2) || (dy > 35 && velocityY > .65 && event.timeStamp - lastTime < 90)) ? 'seen'
+        : !cancelled && axis === 'x' && (Math.abs(dx) > Math.min(85, card.clientWidth * .23) || (Math.abs(dx) > 30 && Math.abs(velocityX) > .65 && dx * velocityX > 0 && event.timeStamp - lastTime < 90)) ? (dx > 0 ? 'yes' : 'no') : null;
       if (choice) {
         card.style.setProperty('--choice-x', `${pose.x}px`);
         card.style.setProperty('--choice-y', `${pose.y}px`);
@@ -705,7 +622,7 @@
   }
   function showMatch(movie) {
     if ($('dialog[open]')) { toast(`Közös találat: ${title(movie)}`); return; }
-    $('#match-content').innerHTML = `<div class="match-movie">${image(movie.poster_path, 'w154') ? `<img src="${image(movie.poster_path, 'w154')}" alt="">` : ''}<div><h3>${esc(title(movie))}</h3><p>${typeOf(movie) === 'tv' ? 'Sorozat' : 'Film'}${year(movie) ? ` · ${esc(year(movie))}` : ''}${rating(movie) ? ` · ★ ${rating(movie)}` : ''}</p><button type="button" data-details="${mediaKey(movie)}">Hol nézhetjük meg? →</button></div></div>`;
+    $('#match-content').innerHTML = `<div class="match-movie">${image(movie.poster_path, 'w154') ? `<img src="${image(movie.poster_path, 'w154')}" alt="">` : ''}<div><h3>${esc(title(movie))}</h3><p>${typeOf(movie) === 'tv' ? 'Sorozat' : 'Film'}${year(movie) ? ` · ${esc(year(movie))}` : ''}${rating(movie) ? ` · ★ ${rating(movie)}` : ''}</p><button type="button" data-details="${mediaKey(movie)}">Hol nézhetjük meg? </button></div></div>`;
     openDialog($('#match-dialog'));
   }
   async function pollRoom() {
@@ -750,9 +667,9 @@
       const duration = entry.media_type === 'tv' ? (movie.episode_run_time || []).find(value => Number(value) > 0) || Number(movie.runtime) : Number(movie.runtime);
       const timeMeta = duration > 0 ? `<span>· ${Number(duration)} perc${entry.media_type === 'tv' ? ' / epizód' : ''}</span>` : '';
       const seasons = entry.media_type === 'tv' && Number(movie.number_of_seasons) > 0 ? `${Number(movie.number_of_seasons)} évad${Number(movie.number_of_episodes) > 0 ? ` · ${Number(movie.number_of_episodes)} epizód` : ''}` : '';
-      $('#details-content').innerHTML = `<div class="detail-hero">${backdrop ? `<img src="${backdrop}" alt="" loading="eager">` : ''}</div><div class="detail-content"><div class="movie-tags"><span>${entry.media_type === 'tv' ? 'Sorozat' : 'Film'}</span>${rating(movie) ? `<span class="rating-tag">★ ${rating(movie)}</span>` : ''}<span>${esc(year(movie))}</span>${timeMeta}</div><h2>${esc(title(movie))}</h2><p class="detail-metadata">${esc(genreNames(movie).join(' · '))}${seasons ? `<br>${esc(seasons)}` : ''}${movie.tagline ? `<br><em>${esc(movie.tagline)}</em>` : ''}</p><p class="detail-overview">${esc(movie.overview || `Ehhez a ${entry.media_type === 'tv' ? 'sorozathoz' : 'filmhez'} jelenleg nincs magyar nyelvű leírás.`)}</p><div id="details-seen-control" class="details-seen-control"></div><div id="details-seen-error" class="inline-error" role="alert" hidden></div><h3 class="detail-section-title">HOL NÉZHETŐ? · MAGYARORSZÁG</h3>${providerSections || '<p class="detail-overview">Jelenleg nincs elérhetőségi adat ehhez a címhez Magyarországon.</p>'}<p class="availability-note">Az elérhetőségi adatokat a JustWatch biztosítja a TMDB-n keresztül. A kínálat és az árak változhatnak.</p><div class="detail-links">${trailer ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}" target="_blank" rel="noopener noreferrer">▶ Előzetes</a>` : ''}${watchLink ? `<a href="${esc(watchLink)}" target="_blank" rel="noopener noreferrer">Nézési lehetőségek →</a>` : ''}<a href="https://www.themoviedb.org/${entry.media_type}/${entry.id}" target="_blank" rel="noopener noreferrer">Adatlap a TMDB-n →</a></div></div>`;
+      $('#details-content').innerHTML = `<div class="detail-hero">${backdrop ? `<img src="${backdrop}" alt="" loading="eager">` : ''}</div><div class="detail-content"><div class="movie-tags"><span>${entry.media_type === 'tv' ? 'Sorozat' : 'Film'}</span>${rating(movie) ? `<span class="rating-tag">★ ${rating(movie)}</span>` : ''}<span>${esc(year(movie))}</span>${timeMeta}</div><h2>${esc(title(movie))}</h2><p class="detail-metadata">${esc(genreNames(movie).join(' · '))}${seasons ? `<br>${esc(seasons)}` : ''}${movie.tagline ? `<br><em>${esc(movie.tagline)}</em>` : ''}</p><p class="detail-overview">${esc(movie.overview || `Ehhez a ${entry.media_type === 'tv' ? 'sorozathoz' : 'filmhez'} jelenleg nincs magyar nyelvű leírás.`)}</p><div id="details-seen-control" class="details-seen-control"></div><div id="details-seen-error" class="inline-error" role="alert" hidden></div><h3 class="detail-section-title">HOL NÉZHETŐ? · MAGYARORSZÁG</h3>${providerSections || '<p class="detail-overview">Jelenleg nincs elérhetőségi adat ehhez a címhez Magyarországon.</p>'}<p class="availability-note">Az elérhetőségi adatokat a JustWatch biztosítja a TMDB-n keresztül. A kínálat és az árak változhatnak.</p><div class="detail-links">${trailer ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(trailer.key)}" target="_blank" rel="noopener noreferrer">▶ Előzetes</a>` : ''}${watchLink ? `<a href="${esc(watchLink)}" target="_blank" rel="noopener noreferrer">Nézési lehetőségek </a>` : ''}<a href="https://www.themoviedb.org/${entry.media_type}/${entry.id}" target="_blank" rel="noopener noreferrer">Adatlap a TMDB-n </a></div></div>`;
       renderDetailsSeenControl();
-    } catch (error) { if (serial === state.detailsSerial) $('#details-content').innerHTML = `<div class="state-card" style="min-height:330px"><span class="state-icon" aria-hidden="true">☁</span><h3>A részletek most váratnak magukra.</h3><p>${esc(error.message)}</p><button type="button" class="secondary-button" data-details="${key}">Újrapróbálom →</button></div>`; }
+    } catch (error) { if (serial === state.detailsSerial) $('#details-content').innerHTML = `<div class="state-card" style="min-height:330px"><span class="state-icon" aria-hidden="true">☁</span><h3>A részletek most váratnak magukra.</h3><p>${esc(error.message)}</p><button type="button" class="secondary-button" data-details="${key}">Újrapróbálom </button></div>`; }
   }
 
   const recommendationSeeds = () => state.likes.filter(movie => typeOf(movie) === state.mediaType).slice(-5).map(movie => Number(movie.id)).filter(Number.isSafeInteger);
@@ -775,7 +692,7 @@
     $('#seen-open').setAttribute('aria-label', `Már látott történeteim megnyitása, ${state.seen.length} cím`);
     $('#seen-storage-note').textContent = !state.librarySynced ? 'A legutóbbi helyi másolatot látod. A kapcsolat helyreállása után frissítsd a listát.' : state.libraryStorage === 'account' ? 'A fiókodhoz mentett lista azonos bejelentkezéssel másik eszközön is elérhető. A látott filmeket kihagyjuk az új ajánlásokból.' : 'A listád tartósan mentve, ebből a böngészőből elérhető. A látott filmeket kihagyjuk az új ajánlásokból.';
     $('#seen-sync').hidden = state.librarySynced; $('#seen-sync').disabled = state.libraryBusy;
-    $('#seen-list').innerHTML = state.seen.length ? [...state.seen].reverse().map(movie => `<article class="favorite-item">${image(movie.poster_path, 'w154') ? `<img class="favorite-poster" src="${image(movie.poster_path, 'w154')}" alt="" loading="lazy">` : '<div class="favorite-poster no-poster" aria-hidden="true">✦</div>'}<div class="favorite-copy"><h3>${esc(title(movie))}</h3><p>${typeOf(movie) === 'tv' ? 'Sorozat' : 'Film'}${year(movie) ? ` · ${esc(year(movie))}` : ''}${rating(movie) ? ` · ★ ${rating(movie)}` : ''}</p><button type="button" data-details="${mediaKey(movie)}">Részletek →</button></div><button type="button" class="remove-favorite" data-seen-remove="${mediaKey(movie)}" aria-label="${esc(title(movie))} eltávolítása a látott filmek közül" ${state.libraryBusy ? 'disabled' : ''}>×</button></article>`).join('') : '<div class="empty-list"><span aria-hidden="true">◉</span>A már látott történeteid ide kerülnek. Jelöld őket a szem ikonnal vagy a film adatlapján.</div>';
+    $('#seen-list').innerHTML = state.seen.length ? [...state.seen].reverse().map(movie => `<article class="favorite-item">${image(movie.poster_path, 'w154') ? `<img class="favorite-poster" src="${image(movie.poster_path, 'w154')}" alt="" loading="lazy">` : '<div class="favorite-poster no-poster" aria-hidden="true">✦</div>'}<div class="favorite-copy"><h3>${esc(title(movie))}</h3><p>${typeOf(movie) === 'tv' ? 'Sorozat' : 'Film'}${year(movie) ? ` · ${esc(year(movie))}` : ''}${rating(movie) ? ` · ★ ${rating(movie)}` : ''}</p><button type="button" data-details="${mediaKey(movie)}">Részletek </button></div><button type="button" class="remove-favorite" data-seen-remove="${mediaKey(movie)}" aria-label="${esc(title(movie))} eltávolítása a látott filmek közül" ${state.libraryBusy ? 'disabled' : ''}>×</button></article>`).join('') : '<div class="empty-list"><span aria-hidden="true">◉</span>A már látott történeteid ide kerülnek. Jelöld őket a szem ikonnal vagy a film adatlapján.</div>';
     renderDetailsSeenControl();
   }
   function receiveLibrary(data) {
@@ -797,8 +714,8 @@
     state.seenFailure = retry;
     const text = `${saved ? 'A látott film mentve van, a közös szavazatot újra kell küldeni.' : 'A mentés nem sikerült.'} ${message}`;
     $('#action-error-text').textContent = text; $('#action-error').hidden = false;
-    if ($('#seen-dialog').open) { $('#seen-library-error').innerHTML = `<span>${esc(text)}</span><button type="button" class="error-inline-retry" data-action="retry-seen">Újrapróbálom →</button>`; $('#seen-library-error').hidden = false; }
-    if ($('#details-dialog').open && $('#details-seen-error')) { $('#details-seen-error').innerHTML = `<span>${esc(text)}</span><button type="button" class="error-inline-retry" data-action="retry-seen">Újrapróbálom →</button>`; $('#details-seen-error').hidden = false; }
+    if ($('#seen-dialog').open) { $('#seen-library-error').innerHTML = `<span>${esc(text)}</span><button type="button" class="error-inline-retry" data-action="retry-seen">Újrapróbálom </button>`; $('#seen-library-error').hidden = false; }
+    if ($('#details-dialog').open && $('#details-seen-error')) { $('#details-seen-error').innerHTML = `<span>${esc(text)}</span><button type="button" class="error-inline-retry" data-action="retry-seen">Újrapróbálom </button>`; $('#details-seen-error').hidden = false; }
   }
   async function updateSeen(value, remove = false) {
     const entry = identity(value);
@@ -885,7 +802,7 @@
     const status = decision?.status || 'collecting';
     if (status === 'decided' && $('#decision-dialog').open) rememberDecisionPrompt('winner');
     $('#decision-open').disabled = !ready;
-    $('#decision-open').textContent = status === 'decided' ? 'A ma esti film →' : 'Döntőkör →';
+    $('#decision-open').textContent = status === 'decided' ? 'A ma esti film ' : 'Döntőkör ';
     $('#decision-banner').classList.toggle('is-decided', status === 'decided');
     $('#decision-banner-title').textContent = status === 'decided' && decision.winner ? `Ezt nézzük ma este: ${title(decision.winner)}` : status === 'tie' ? 'Két külön választás. Egy utolsó sorsolás.' : ready ? 'Megvan a három döntős. Válasszatok egyet!' : 'Három közös igen. Egy ma esti film.';
     $('#decision-banner-note').textContent = status === 'decided' ? (decision.resolution === 'agreement' ? 'Ugyanarra szavaztatok. Indulhat a film.' : 'A két választásotok közül sorsoltunk.') : status === 'tie' ? 'A két választott filmből közösen indítható sorsolás dönt.' : status === 'waiting' ? 'A te szavazatod megvan. Várjuk a párod választását.' : ready ? 'Mindketten válasszatok a közös kedvenceitek közül.' : `Még ${Math.max(0, 3 - (room.matches || []).length)} közös találat kell a döntőkörhöz.`;
@@ -895,11 +812,11 @@
     if (!ready) $('#decision-content').innerHTML = '<h2>Gyűjtjük a<br><em>közös kedvenceket.</em></h2><p class="dialog-description">Három közös igen után indul a döntőkör.</p>';
     else if (status === 'decided' && decision.winner) {
       const winner = decision.winner;
-      $('#decision-content').innerHTML = `<div class="decision-winner-star" aria-hidden="true">✦</div><h2>Ezt nézzük<br><em>ma este.</em></h2><div class="decision-winner">${image(winner.poster_path, 'w342') ? `<img src="${image(winner.poster_path, 'w342')}" alt="${esc(title(winner))} filmposzter">` : ''}<div><span class="eyebrow">A KÖZÖS VÁLASZTÁSOTOK</span><h3>${esc(title(winner))}</h3><p>${esc(year(winner))}${rating(winner) ? ` · ★ ${rating(winner)}` : ''}</p><button type="button" class="secondary-button" data-details="${mediaKey(winner)}">Részletek és elérhetőség →</button></div></div><p class="decision-resolution">${decision.resolution === 'agreement' ? 'Mindketten erre a filmre szavaztatok.' : 'A két választott filmetek közül ezt sorsoltuk ki.'}</p><button type="button" class="primary-button" data-close-dialog>Jöhet a mozi <span aria-hidden="true">→</span></button>`;
+      $('#decision-content').innerHTML = `<div class="decision-winner-star" aria-hidden="true">✦</div><h2>Ezt nézzük<br><em>ma este.</em></h2><div class="decision-winner">${image(winner.poster_path, 'w342') ? `<img src="${image(winner.poster_path, 'w342')}" alt="${esc(title(winner))} filmposzter">` : ''}<div><span class="eyebrow">A KÖZÖS VÁLASZTÁSOTOK</span><h3>${esc(title(winner))}</h3><p>${esc(year(winner))}${rating(winner) ? ` · ★ ${rating(winner)}` : ''}</p><button type="button" class="secondary-button" data-details="${mediaKey(winner)}">Részletek és elérhetőség </button></div></div><p class="decision-resolution">${decision.resolution === 'agreement' ? 'Mindketten erre a filmre szavaztatok.' : 'A két választott filmetek közül ezt sorsoltuk ki.'}</p><button type="button" class="primary-button" data-close-dialog>Jöhet a mozi <span aria-hidden="true"></span></button>`;
     } else {
       const isTie = status === 'tie';
       const candidates = isTie && decision.tiedCandidates?.length ? decision.tiedCandidates : decision.candidates;
-      $('#decision-content').innerHTML = `<h2>${isTie ? 'Két jó választás.<br><em>Döntsön a szerencse.</em>' : 'Három döntős.<br><em>Melyik legyen?</em>'}</h2><p class="dialog-description">${isTie ? 'Más-más filmet választottatok. A sorsolás kizárólag ebből a két filmből választ, és mindkettőtöknél ugyanazt az eredményt mutatja.' : status === 'waiting' ? 'A te szavazatod már megvan. Amíg a párod választ, még módosíthatod.' : 'Válassz egy filmet. Ha ugyanarra szavaztok, megvan a ma esti program.'}</p><div class="decision-candidates">${candidates.map(movie => { const selected = Number(decision.myPick) === Number(movie.id); return `<article class="decision-candidate${selected ? ' selected' : ''}">${image(movie.poster_path,'w154') ? `<img src="${image(movie.poster_path,'w154')}" alt="" loading="lazy">` : '<div class="decision-poster-empty" aria-hidden="true">✦</div>'}<div class="decision-candidate-copy"><h3>${esc(title(movie))}</h3><p>${typeOf(movie) === 'tv' ? 'Sorozat' : 'Film'}${year(movie) ? ` · ${esc(year(movie))}` : ''}${rating(movie) ? ` · ★ ${rating(movie)}` : ''}</p><button type="button" class="candidate-details" data-details="${mediaKey(movie)}">Részletek →</button></div>${!isTie ? `<button type="button" class="decision-pick${selected ? ' selected' : ''}" data-decision-pick="${Number(movie.id)}" ${state.decisionBusy || selected ? 'disabled' : ''}>${selected ? '✓ A választásod' : 'Ezt választom'}</button>` : ''}</article>`; }).join('')}</div><p class="decision-vote-count" role="status">${Number(decision.submittedCount) || 0} / ${Number(decision.memberCount) || 2} szavazat érkezett</p>${isTie ? `<button type="button" id="decision-draw" class="primary-button" ${state.decisionBusy ? 'disabled' : ''}>${state.decisionBusy ? 'Sorsolás…' : 'Sorsolj a két választásból'} <span aria-hidden="true">✦</span></button>` : status === 'waiting' ? '<div class="decision-waiting"><span class="live-dot"></span> Várjuk a párod választását. Az eredmény automatikusan frissül.</div>' : ''}`;
+      $('#decision-content').innerHTML = `<h2>${isTie ? 'Két jó választás.<br><em>Döntsön a szerencse.</em>' : 'Három döntős.<br><em>Melyik legyen?</em>'}</h2><p class="dialog-description">${isTie ? 'Más-más filmet választottatok. A sorsolás kizárólag ebből a két filmből választ, és mindkettőtöknél ugyanazt az eredményt mutatja.' : status === 'waiting' ? 'A te szavazatod már megvan. Amíg a párod választ, még módosíthatod.' : 'Válassz egy filmet. Ha ugyanarra szavaztok, megvan a ma esti program.'}</p><div class="decision-candidates">${candidates.map(movie => { const selected = Number(decision.myPick) === Number(movie.id); return `<article class="decision-candidate${selected ? ' selected' : ''}">${image(movie.poster_path,'w154') ? `<img src="${image(movie.poster_path,'w154')}" alt="" loading="lazy">` : '<div class="decision-poster-empty" aria-hidden="true">✦</div>'}<div class="decision-candidate-copy"><h3>${esc(title(movie))}</h3><p>${typeOf(movie) === 'tv' ? 'Sorozat' : 'Film'}${year(movie) ? ` · ${esc(year(movie))}` : ''}${rating(movie) ? ` · ★ ${rating(movie)}` : ''}</p><button type="button" class="candidate-details" data-details="${mediaKey(movie)}">Részletek </button></div>${!isTie ? `<button type="button" class="decision-pick${selected ? ' selected' : ''}" data-decision-pick="${Number(movie.id)}" ${state.decisionBusy || selected ? 'disabled' : ''}>${selected ? '✓ A választásod' : 'Ezt választom'}</button>` : ''}</article>`; }).join('')}</div><p class="decision-vote-count" role="status">${Number(decision.submittedCount) || 0} / ${Number(decision.memberCount) || 2} szavazat érkezett</p>${isTie ? `<button type="button" id="decision-draw" class="primary-button" ${state.decisionBusy ? 'disabled' : ''}>${state.decisionBusy ? 'Sorsolás…' : 'Sorsolj a két választásból'} <span aria-hidden="true">✦</span></button>` : status === 'waiting' ? '<div class="decision-waiting"><span class="live-dot"></span> Várjuk a párod választását. Az eredmény automatikusan frissül.</div>' : ''}`;
     }
     $('#decision-error').textContent = state.decisionError; $('#decision-error').hidden = !state.decisionError;
   }
@@ -1013,7 +930,7 @@
     const ready = room.roundReady === true;
     const matches = room.matches || [];
     const message = state.roundBusy ? 'Készül a következő közös válogatás…' : state.roundError || (!ready ? (room.members?.length < 2 ? 'Az új körhöz a párod csatlakozása és minden szavazat szükséges.' : matches.length ? 'Válasszatok a közös találatokból. A sorsolás egy vagy két találattal is működik.' : 'Várjuk, hogy a párod is befejezze ezt a kört.') : (room.hasMoreRounds === false ? 'A jelenlegi válogatás elfogyott. Ellenőrizhetjük, indítható-e további kör.' : 'Mindketten végeztetek. Indíthattok új közös válogatást ugyanebben a szobában.'));
-    return `<div class="round-controls"><p class="round-status" role="status">${esc(message)}</p>${state.roundRelaxNeeded ? `<button type="button" class="secondary-button" data-action="relax-round" ${!ready || state.roundBusy ? 'disabled' : ''}>Új kör tágabb szűréssel →</button><p class="field-hint">A műfajt, játékidőt és minimumértékelést töröljük. A szolgáltatók, az évek, a kizárt műfajok és a ${state.mediaType === 'tv' ? 'sorozat' : 'film'} mód megmarad.</p>` : `<button type="button" class="secondary-button" data-action="next-round" ${!ready || state.roundBusy ? 'disabled' : ''}>${state.roundBusy ? 'Új kör indítása…' : 'Új közös kör →'}</button>`}</div>`;
+    return `<div class="round-controls"><p class="round-status" role="status">${esc(message)}</p>${state.roundRelaxNeeded ? `<button type="button" class="secondary-button" data-action="relax-round" ${!ready || state.roundBusy ? 'disabled' : ''}>Új kör tágabb szűréssel </button><p class="field-hint">A műfajt, játékidőt és minimumértékelést töröljük. A szolgáltatók, az évek, a kizárt műfajok és a ${state.mediaType === 'tv' ? 'sorozat' : 'film'} mód megmarad.</p>` : `<button type="button" class="secondary-button" data-action="next-round" ${!ready || state.roundBusy ? 'disabled' : ''}>${state.roundBusy ? 'Új kör indítása…' : 'Új közös kör '}</button>`}</div>`;
   }
   async function nextRound(relax = false) {
     if (!state.room || state.roundBusy || state.room.roundReady !== true || state.voting || state.libraryBusy || state.decisionBusy) return;
@@ -1094,6 +1011,7 @@
   $('#decision-open').addEventListener('click', openDecision);
   $('#taste-recommended').addEventListener('click', () => { state.taste = 'recommended'; save('maeste.taste', state.taste); renderTaste(); });
   $('#taste-popular').addEventListener('click', () => { state.taste = 'popular'; save('maeste.taste', state.taste); renderTaste(); });
+  $('#filters-panel').inert = true;
   $('#filters-toggle').setAttribute('aria-expanded', 'false');
   $('#filters-toggle').addEventListener('click', () => toggleFilters(true));
   $('#filters-close').addEventListener('click', () => toggleFilters(false));
@@ -1125,7 +1043,7 @@
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (action === 'retry') { if (state.configReady) discover(); else initialize(); }
     if (action === 'next-page') discover({ next: true });
-    if (action === 'edit-filters') { if (matchMedia('(max-width:640px)').matches) toggleFilters(true); else $('#genre-select').focus(); }
+    if (action === 'edit-filters') { toggleFilters(true); $('#genre-select').focus(); }
     if (action === 'open-list') { renderLists(); openDialog($('#favorites-dialog')); }
     if (action === 'undo-last') undoVote();
     if (action === 'retry-seen' && state.seenFailure) state.seenFailure();
@@ -1139,7 +1057,16 @@
   });
   document.addEventListener('keydown', event => {
     if (accessLocked) return;
-    if (event.key === 'Escape' && $('#filters-panel').classList.contains('is-open')) toggleFilters(false);
+    if ($('#filters-panel').classList.contains('is-open')) {
+      if (event.key === 'Escape') { event.preventDefault(); toggleFilters(false); return; }
+      if (event.key === 'Tab') {
+        const items = $$('button:not(:disabled),input:not(:disabled),select:not(:disabled),summary,a[href]', $('#filters-panel')).filter(el => el.getClientRects().length);
+        const first = items[0], last = items.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+      return;
+    }
     if ($('dialog[open]') || document.body.classList.contains('sheet-open') || /INPUT|SELECT|TEXTAREA|BUTTON/.test(event.target.tagName) || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowLeft') { event.preventDefault(); vote('no'); }
     if (event.key === 'ArrowRight') { event.preventDefault(); vote('yes'); }
@@ -1169,10 +1096,6 @@
   state.dismissed = boundDismissed(state.dismissed); save('maeste.dismissed', state.dismissed);
   renderConnection(); renderMediaType();
   renderEffectsPreference();
-  $('#effects-mode').addEventListener('change', event => {
-    if (!effectsModes.has(event.target.value)) return;
-    effectsPreference = event.target.value; save('maeste.effects', effectsPreference); effectsPreferenceChanged();
-  });
   if (reducedMotionPreference.addEventListener) reducedMotionPreference.addEventListener('change', effectsPreferenceChanged);
   else reducedMotionPreference.addListener?.(effectsPreferenceChanged);
   $('#access-form').addEventListener('submit', unlockAccess);

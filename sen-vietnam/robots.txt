@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /YSQ/sen-vietnam/
+Sitemap: https://jtdevzero.github.io/YSQ/sen-vietnam/sitemap.xml

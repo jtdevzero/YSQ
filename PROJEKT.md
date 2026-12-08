@@ -64,7 +64,7 @@ Kódátnézésből (2026-12-08), QA még nem futott:
 
 ## Utolsó QA-ítélet
 
-Folyamatban – a 2026-12-08-i független QA eredménye a PR-kommentben lesz.
+2026-12-08 – **Élesíthető** (a PROJEKT.md-PR, csak dokumentáció). Az app állapota: az app még nem kiadható: kritikus – tiltott/sérült localStorage esetén leáll (index.html:1904); fontos – rossz fülkiemelés (1440), az utolsó oldalon letiltott „✓ Kész” gomb, sen-vietnam 7 px túlcsordulás mobilon. Részletek: a PR #6 QA-kommentje.
 
 ## Mentett adatok formátuma
 
